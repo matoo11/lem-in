@@ -28,21 +28,99 @@ func ParseInput(lines []string, graph *Graph) error {
 		if line[0] == '#' {
 			continue
 		}
+
 		if isNumeric(line) {
-			if err := initializeAnts(line, graph); err != nil {
+			err := newAnt(line, graph)
+			if err != nil {
 				return fmt.Errorf("line %d: %v", i, err)
 			}
-		} else if strings.Contains(line, "-") {
-			if err := addLink(line, graph); err != nil {
-				return fmt.Errorf("line %d: %v", i, err)
-			}
-		} else if strings.Contains(line, " ") {
-			if err := addRoom(line, lines, i, graph); err != nil {
-				return fmt.Errorf("line %d: %v", i, err)
-			}
-		} else {
-			return fmt.Errorf("invalid line %d", i)
+			continue
 		}
+
+		if strings.Contains(line, "-") {
+			err := NewLinks(line, graph)
+			if err != nil {
+				return fmt.Errorf("line %d: %v", i, err)
+			}
+			continue
+		}
+
+		if strings.Contains(line, " ") {
+			err := NewRoom(line, lines, i, graph)
+			if err != nil {
+				return fmt.Errorf("line %d: %v", i, err)
+			}
+			continue
+		}
+
+		return fmt.Errorf("invalid line %d", i)
+	}
+	return nil
+}
+
+func NewRoom(line string, lines []string, index int, graph *Graph) error {
+	parts := strings.Split(line, " ")
+	if len(parts) != 3 {
+		return fmt.Errorf("room format is incorrect")
+	}
+
+	ID := parts[0]
+
+	isStart := index > 0 && lines[index-1] == "##start"
+	isEnd := index > 0 && lines[index-1] == "##end"
+
+	if graph.Rooms[ID] != nil {
+		return fmt.Errorf("room %s already exists", ID)
+	}
+
+	room := &Room{roomID: ID}
+	graph.Rooms[ID] = room
+
+	if isStart {
+		if graph.Start != "" {
+			return fmt.Errorf("a start room already exists")
+		}
+		graph.Start = ID
+		for i := range graph.Ants {
+			graph.Ants[i].Room = ID
+		}
+	}
+
+	if isEnd {
+		if graph.End != "" {
+			return fmt.Errorf("an end room already exists")
+		}
+		graph.End = ID
+	}
+
+	return nil
+}
+
+func NewLinks(line string, graph *Graph) error {
+	parts := strings.Split(line, "-")
+	if len(parts) != 2 {
+		return fmt.Errorf("link format is wrong")
+	}
+	room1, room2 := parts[0], parts[1]
+
+	r1, exists1 := graph.Rooms[room1]
+	r2, exists2 := graph.Rooms[room2]
+	if !exists1 || !exists2 {
+		return fmt.Errorf("one or both rooms do not exist")
+	}
+
+	r1.Links = append(r1.Links, room2)
+	r2.Links = append(r2.Links, room1)
+	return nil
+}
+
+func newAnt(line string, graph *Graph) error {
+	numAnts, err := strconv.Atoi(line)
+	if err != nil || numAnts <= 0 {
+		return fmt.Errorf("number of ants is wrong")
+	}
+	for i := 0; i < numAnts; i++ {
+		graph.Ants = append(graph.Ants, &Ant{ID: i})
 	}
 	return nil
 }
