@@ -2,12 +2,18 @@ package functions
 
 import (
 	"fmt"
+	"sort"
 )
 
 func FarmSimulation(graph *Graph, paths [][]string) {
+	sort.Slice(paths, func(i, j int) bool {
+		return len(paths[i]) < len(paths[j])
+	})
+
 	isDone := false
 	var turns []string
-	for !isDone {
+
+	for step := 0; !isDone && step < 11; step++ {
 		isDone = true
 		turn := ""
 		usedPaths := map[string]bool{}
@@ -34,8 +40,9 @@ func FarmSimulation(graph *Graph, paths [][]string) {
 			turns = append(turns, turn)
 		}
 	}
-	for _, turn := range turns {
-		fmt.Println(turn)
+
+	for i := 0; i < len(turns) && i < 11; i++ {
+		fmt.Println(turns[i])
 	}
 }
 
@@ -44,7 +51,10 @@ func getNextRoom(current string, paths [][]string, usedPaths map[string]bool, gr
 		for i, room := range path {
 			if room == current && i+1 < len(path) {
 				nextRoom := path[i+1]
-				if (nextRoom == graph.End || isRoomFree(nextRoom, graph)) && !pathUsed(current, nextRoom, usedPaths) {
+				if nextRoom == graph.End && !pathUsed(current, nextRoom, usedPaths) {
+					return nextRoom
+				}
+				if isRoomFree(nextRoom, graph) && !pathUsed(current, nextRoom, usedPaths) {
 					return nextRoom
 				}
 			}
@@ -75,17 +85,14 @@ func FindAllPaths(graph *Graph) [][]string {
 
 func dfs(graph *Graph, current string, path []string, visited map[string]bool, allPaths *[][]string) {
 	visited[current] = true
-	path = append(path, current)
+	newPath := append(path, current)  
+
 	if current == graph.End {
-		newPath := make([]string, len(path))
-		for i := range path {
-			newPath[i] = path[i]
-		}
 		*allPaths = append(*allPaths, newPath)
 	} else {
 		for _, next := range graph.Rooms[current].Links {
 			if !visited[next] {
-				dfs(graph, next, path, visited, allPaths)
+				dfs(graph, next, newPath, visited, allPaths)
 			}
 		}
 	}
