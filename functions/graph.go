@@ -3,7 +3,7 @@ package functions
 type Ant struct {
 	ID       int
 	Room     string
-	Finished bool
+	Done bool
 }
 
 type Room struct {

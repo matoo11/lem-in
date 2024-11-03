@@ -2,8 +2,9 @@ package main
 
 import (
 	"fmt"
-	functions "lem/functions"
 	"os"
+
+	functions "lem/functions"
 )
 
 func main() {
@@ -30,5 +31,6 @@ func main() {
 		fmt.Println("ERROR: invalid data format, " + err.Error())
 		return
 	}
-
+	paths := functions.FindAllPaths(&graph)
+	functions.FarmSimulation(&graph, paths)
 }
