@@ -11,7 +11,7 @@ func FarmSimulation(graph *Graph, paths [][]string) {
 	})
 
 	isDone := false
-	var turns []string
+	var simulationsteps []string
 
 	for step := 0; !isDone && step < 11; step++ {
 		isDone = true
@@ -37,12 +37,12 @@ func FarmSimulation(graph *Graph, paths [][]string) {
 		}
 
 		if turn != "" {
-			turns = append(turns, turn)
+			simulationsteps = append(simulationsteps, turn)
 		}
 	}
 
-	for i := 0; i < len(turns) && i < 11; i++ {
-		fmt.Println(turns[i])
+	for i := 0; i < len(simulationsteps) && i < 11; i++ {
+		fmt.Println(simulationsteps[i])
 	}
 }
 
