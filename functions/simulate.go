@@ -41,8 +41,8 @@ func FarmSimulation(graph *Graph, paths [][]string) {
 		}
 	}
 
-	for i := 0; i < len(simulationsteps) && i < 11; i++ {
-		fmt.Println(simulationsteps[i])
+	for _, f := range simulationsteps {
+		fmt.Println(f)
 	}
 }
 
