@@ -13,7 +13,7 @@ func FarmSimulation(graph *Graph, paths [][]string) {
 	isDone := false
 	var simulationsteps []string
 
-	for step := 0; !isDone && step < 11; step++ {
+	for step := 0; !isDone && step < 12; step++ {
 		isDone = true
 		turn := ""
 		usedPaths := map[string]bool{}
@@ -80,6 +80,7 @@ func FindAllPaths(graph *Graph) [][]string {
 	var allPaths [][]string
 	visited := make(map[string]bool)
 	dfs(graph, graph.Start, []string{}, visited, &allPaths)
+	fmt.Println(allPaths)
 	return allPaths
 }
 
