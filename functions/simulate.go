@@ -3,8 +3,23 @@ package functions
 import (
 	"fmt"
 	"sort"
+	"strings"
 )
 
+func RemoveBadPath(graph *Graph, pathh *[][]string) {
+	path := *pathh
+	end := graph.End
+	var newPath [][]string
+	for _, f := range path {
+		for _, j := range f {
+			if strings.Contains(j, end) {
+				newPath = append(newPath, f)
+				break
+			}
+		}
+	}
+	*pathh = newPath
+}
 func FarmSimulation(graph *Graph, paths [][]string) {
 	sort.Slice(paths, func(i, j int) bool {
 		return len(paths[i]) < len(paths[j])
@@ -80,13 +95,14 @@ func FindAllPaths(graph *Graph) [][]string {
 	var allPaths [][]string
 	visited := make(map[string]bool)
 	dfs(graph, graph.Start, []string{}, visited, &allPaths)
-	fmt.Println(allPaths)
+	RemoveBadPath(graph, &allPaths)
+	// fmt.Println(allPaths)
 	return allPaths
 }
 
 func dfs(graph *Graph, current string, path []string, visited map[string]bool, allPaths *[][]string) {
 	visited[current] = true
-	newPath := append(path, current)  
+	newPath := append(path, current)
 
 	if current == graph.End {
 		*allPaths = append(*allPaths, newPath)
