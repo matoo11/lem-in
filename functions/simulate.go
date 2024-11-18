@@ -74,10 +74,10 @@ func RemoveConflictedPaths(paths [][]string) [][]string {
 
 
 func FarmSimulation(graph *Graph, paths [][]string) {
-	paths = RemoveConflictedPaths(paths)
 	sort.Slice(paths, func(i, j int) bool {
 		return len(paths[i]) < len(paths[j])
 	})
+	paths = RemoveConflictedPaths(paths)
 	fmt.Println(paths)
 	isDone := false
 	var simulationsteps []string
@@ -236,23 +236,32 @@ func FindAllPaths(graph *Graph) [][]string {
 	var allPaths [][]string
 	visited := make(map[string]bool)
 	dfs(graph, graph.Start, []string{}, visited, &allPaths)
+	fmt.Println(allPaths)
 	RemoveBadPath(graph, &allPaths)
-	// fmt.Println(allPaths)
 	return allPaths
 }
 
 func dfs(graph *Graph, current string, path []string, visited map[string]bool, allPaths *[][]string) {
+	// Mark the current node as visited
 	visited[current] = true
-	newPath := append(path, current)
+	// Append the current node to the path
+	path = append(path, current)
 
+	// If we have reached the end, add the path to the list of all paths
 	if current == graph.End {
-		*allPaths = append(*allPaths, newPath)
+		// Create a copy of the path and add it to allPaths
+		pathCopy := make([]string, len(path))
+		copy(pathCopy, path)
+		*allPaths = append(*allPaths, pathCopy)
 	} else {
+		// Recurse for all connected rooms (neighbors)
 		for _, next := range graph.Rooms[current].Links {
 			if !visited[next] {
-				dfs(graph, next, newPath, visited, allPaths)
+				dfs(graph, next, path, visited, allPaths)
 			}
 		}
 	}
+
+	// Backtrack: Unmark the current node as visited
 	visited[current] = false
 }
