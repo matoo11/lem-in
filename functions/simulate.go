@@ -39,46 +39,145 @@ func RemoveBadPath(graph *Graph, pathh *[][]string) {
 	*pathh = newPath
 }
 
-func RemoveConflictedPaths(paths [][]string) [][]string {
-	// Sort paths by length (shortest first)
-	sort.Slice(paths, func(i, j int) bool {
-		return len(paths[i]) < len(paths[j])
-	})
+// func RemoveConflictedPaths(paths [][]string) [][]string {
+// 	// Sort paths by length (shortest first)
+// 	sort.Slice(paths, func(i, j int) bool {
+// 		return len(paths[i]) < len(paths[j])
+// 	})
 
-	// Set to keep track of used intermediate nodes
-	usedNodes := make(map[string]bool)
-	var result [][]string
+// 	// Set to keep track of used intermediate nodes
+// 	usedNodes := make(map[string]bool)
+// 	var result [][]string
 
-	for _, path := range paths {
-		conflict := false
-		intermediateNodes := path[1 : len(path)-1] // Exclude start and end nodes
+// 	for _, path := range paths {
+// 		conflict := false
+// 		intermediateNodes := path[1 : len(path)-1] // Exclude start and end nodes
 
-		for _, node := range intermediateNodes {
-			if usedNodes[node] {
-				conflict = true
-				break
-			}
+// 		for _, node := range intermediateNodes {
+// 			if usedNodes[node] {
+// 				conflict = true
+// 				break
+// 			}
+// 		}
+
+// 		if !conflict {
+// 			result = append(result, path)
+// 			// Mark intermediate nodes as used
+// 			for _, node := range intermediateNodes {
+// 				usedNodes[node] = true
+// 			}
+// 		}
+// 	}
+
+// 	return result
+// }
+
+func FindAllMaxNonConflictingSets(allPaths [][]string, start, end string) [][][]string {
+	var solutions [][][]string
+	var currentSet [][]string
+	maxSize := 0
+
+	// Helper function for backtracking
+	var backtrack func(index int)
+	backtrack = func(index int) {
+		if len(currentSet) > maxSize {
+			maxSize = len(currentSet)
+			solutions = [][][]string{append([][]string{}, currentSet...)}
+		} else if len(currentSet) == maxSize {
+			solutions = append(solutions, append([][]string{}, currentSet...))
 		}
 
-		if !conflict {
-			result = append(result, path)
-			// Mark intermediate nodes as used
-			for _, node := range intermediateNodes {
-				usedNodes[node] = true
+		for i := index; i < len(allPaths); i++ {
+			if isValidPath(currentSet, allPaths[i], start, end) {
+				currentSet = append(currentSet, allPaths[i])
+				backtrack(i + 1)
+				currentSet = currentSet[:len(currentSet)-1]
 			}
 		}
 	}
 
-	return result
+	backtrack(0)
+	return solutions
 }
 
+// Helper function to check if a new path conflicts with any in the current set
+func isValidPath(currentSet [][]string, newPath []string, start, end string) bool {
+	for _, path := range currentSet {
+		if hasConflict(path, newPath, start, end) {
+			return false
+		}
+	}
+	return true
+}
 
-func FarmSimulation(graph *Graph, paths [][]string) {
+// Helper function to check if two paths have a conflict
+func hasConflict(path1, path2 []string, start, end string) bool {
+	visited := make(map[string]bool)
+
+	// Mark nodes in path1 (excluding start and end)
+	for i := 1; i < len(path1)-1; i++ {
+		visited[path1[i]] = true
+	}
+
+	// Check nodes in path2 for conflicts (excluding start and end)
+	for i := 1; i < len(path2)-1; i++ {
+		if visited[path2[i]] {
+			return true
+		}
+	}
+	return false
+}
+
+func Run(graph *Graph, paths [][]string) {
+
 	sort.Slice(paths, func(i, j int) bool {
 		return len(paths[i]) < len(paths[j])
 	})
-	paths = RemoveConflictedPaths(paths)
-	fmt.Println(paths)
+	start := graph.Start
+	end := graph.End
+	solutions := FindAllMaxNonConflictingSets(paths, start, end)
+	for i, solution := range solutions {
+		fmt.Printf("Solution %d: %v\n", i+1, solution)
+	}
+	var hla [][]string
+	for _, f := range solutions {
+		RemoveAntPath(graph)
+		j := FarmSimulation(graph, f)
+		if j != nil {
+			hla = append(hla, j)
+		}
+	}
+	sort.Slice(hla, func(i, j int) bool {
+		return len(hla[i]) < len(hla[j])
+	})
+	if len(hla) > 0 {
+		Print(hla[0])
+	}
+
+}
+
+func RemoveAntPath(graph *Graph) {
+	for _, ant := range graph.Ants {
+		ant.Path = nil
+		ant.Done = false
+		ant.Room = graph.Start
+	}
+}
+func FarmSimulation(graph *Graph, paths [][]string) []string {
+	sort.Slice(paths, func(i, j int) bool {
+		return len(paths[i]) < len(paths[j])
+	})
+	// paths = RemoveConflictedPaths(paths)
+	// fmt.Println("hla")
+	// start := graph.Start
+	// end := graph.End
+	// solutions := FindMaxNonConflictingSets(paths, start, end)
+	// for i, solution := range solutions {
+	// 	fmt.Printf("Solution %d: %v\n", i+1, solution)
+	// }
+	// fmt.Println("hla")
+
+	// fmt.Println(paths)
 	isDone := false
 	var simulationsteps []string
 
@@ -150,12 +249,15 @@ func FarmSimulation(graph *Graph, paths [][]string) {
 		}
 
 	}
-
-	for _, f := range simulationsteps {
-		fmt.Println(f)
-	}
+	return simulationsteps
 }
 
+func Print(s []string) {
+	for _, f := range s {
+		fmt.Println(f)
+	}
+
+}
 func Finished(ants []*Ant) bool {
 	for _, value := range ants {
 		if !value.Done {
@@ -236,7 +338,7 @@ func FindAllPaths(graph *Graph) [][]string {
 	var allPaths [][]string
 	visited := make(map[string]bool)
 	dfs(graph, graph.Start, []string{}, visited, &allPaths)
-	fmt.Println(allPaths)
+	// fmt.Println(allPaths)
 	RemoveBadPath(graph, &allPaths)
 	return allPaths
 }

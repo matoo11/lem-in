@@ -32,5 +32,5 @@ func main() {
 		return
 	}
 	paths := functions.FindAllPaths(&graph)
-	functions.FarmSimulation(&graph, paths)
+	functions.Run(&graph, paths)
 }
