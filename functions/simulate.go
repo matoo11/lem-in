@@ -39,7 +39,7 @@ func FindAllMaxNonConflictingSets(allPaths [][]string, start, end string) [][][]
 		}
 
 		for i := index; i < len(allPaths); i++ {
-			if isValidPath(currentSet, allPaths[i], start, end) {
+			if isValidPath(currentSet, allPaths[i]) {
 				currentSet = append(currentSet, allPaths[i])
 				backtrack(i + 1)
 				currentSet = currentSet[:len(currentSet)-1]
@@ -52,9 +52,9 @@ func FindAllMaxNonConflictingSets(allPaths [][]string, start, end string) [][][]
 }
 
 // Helper function to check if a new path conflicts with any in the current set
-func isValidPath(currentSet [][]string, newPath []string, start, end string) bool {
+func isValidPath(currentSet [][]string, newPath []string) bool {
 	for _, path := range currentSet {
-		if hasConflict(path, newPath, start, end) {
+		if hasConflict(path, newPath) {
 			return false
 		}
 	}
@@ -62,7 +62,7 @@ func isValidPath(currentSet [][]string, newPath []string, start, end string) boo
 }
 
 // Helper function to check if two paths have a conflict
-func hasConflict(path1, path2 []string, start, end string) bool {
+func hasConflict(path1, path2 []string) bool {
 	visited := make(map[string]bool)
 
 	// Mark nodes in path1 (excluding start and end)
