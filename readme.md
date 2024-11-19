@@ -1,5 +1,3 @@
-Certainly! Here's a sample README file that explains the purpose, features, and usage of your `lem-in` project based on the code you provided. This README does not copy and paste the function names but explains their roles and how the program operates:
-
 ---
 
 # `lem-in` - Ant Farm Simulation
