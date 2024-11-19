@@ -1,6 +1,3 @@
-
----
-
 # `lem-in` - Ant Farm Simulation
 
 ## Overview
@@ -114,8 +111,20 @@ Where:
 
 The program handles several potential errors:
 - **Invalid Input**: The program checks for missing or malformed input (e.g., missing start/end rooms, invalid room names, or improper tunnel connections).
-- **No Path Found**: If there is no valid path from start to end, the program outputs an error message.
+- **No Path Found**: If there is no valid path from start to end, the program will output an error message.
 - **Conflicting Paths**: The program ensures that ants don’t collide by managing their paths and room occupancy.
+
+### Known Error Cases
+
+1. **Room Names Starting with 'L'**: 
+    - If any room starts with the letter 'L', the program will stop execution with an error message.
+    
+    **Fix**: The program now checks if any room name begins with 'L'. If it does, an error is raised and execution is stopped.
+
+    ### Example:
+    ```plaintext
+    ERROR: Invalid room name 'Lounge', room names cannot start with 'L'.
+    ```
 
 ## How to Run
 
@@ -128,7 +137,7 @@ The program handles several potential errors:
 2. **Run the program**:
    The program takes an input file as an argument:
    ```bash
-   go run main.go examples/the name of the file
+   go run main.go examples/the_name_of_the_file
    ```
 
    The input file should contain the room and tunnel definitions as described earlier.
@@ -147,4 +156,4 @@ The program handles several potential errors:
 - **Invalid Data Format**: If the input file has missing or invalid components, the program will exit with an error message.
 - **No Start/End Room**: If the input file does not specify a `##start` or `##end` room, the program will display an error message.
 - **Unreachable Rooms**: If there is no valid path from start to end, the program will display an error message and exit.
--**Room starts with the letter L**: if the room  starts with the letter L the program will stop.
+- **Room Names Starting with 'L'**: If a room name starts with the letter 'L', the program will output an error message and stop execution. This prevents invalid room names from being processed.
