@@ -7,22 +7,6 @@ import (
 	"strings"
 )
 
-// if ant.Done || ant.Room == graph.End {
-// 	ant.Done = true
-// 	continue
-// }
-
-// nextRoom := getNextRoom(ant.Room, paths, usedPaths, graph)
-// if nextRoom != "" {
-// 	if turn != "" {
-// 		turn += " "
-// 	}
-// 	turn += fmt.Sprintf("L%d-%s", ant.ID+1, nextRoom)
-// 	usedPaths[ant.Room+"-"+nextRoom] = true
-// 	ant.Room = nextRoom
-// 	isDone = false
-// }
-
 func RemoveBadPath(graph *Graph, pathh *[][]string) {
 	path := *pathh
 	end := graph.End
@@ -38,39 +22,6 @@ func RemoveBadPath(graph *Graph, pathh *[][]string) {
 
 	*pathh = newPath
 }
-
-// func RemoveConflictedPaths(paths [][]string) [][]string {
-// 	// Sort paths by length (shortest first)
-// 	sort.Slice(paths, func(i, j int) bool {
-// 		return len(paths[i]) < len(paths[j])
-// 	})
-
-// 	// Set to keep track of used intermediate nodes
-// 	usedNodes := make(map[string]bool)
-// 	var result [][]string
-
-// 	for _, path := range paths {
-// 		conflict := false
-// 		intermediateNodes := path[1 : len(path)-1] // Exclude start and end nodes
-
-// 		for _, node := range intermediateNodes {
-// 			if usedNodes[node] {
-// 				conflict = true
-// 				break
-// 			}
-// 		}
-
-// 		if !conflict {
-// 			result = append(result, path)
-// 			// Mark intermediate nodes as used
-// 			for _, node := range intermediateNodes {
-// 				usedNodes[node] = true
-// 			}
-// 		}
-// 	}
-
-// 	return result
-// }
 
 func FindAllMaxNonConflictingSets(allPaths [][]string, start, end string) [][][]string {
 	var solutions [][][]string
