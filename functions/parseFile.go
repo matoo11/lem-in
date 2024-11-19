@@ -92,10 +92,13 @@ func NewRoom(line string, lines []string, index int, graph *Graph) error {
 		}
 		graph.End = ID
 	}
-
+	state:=validateRoomname(line)
+	if !state {
+		fmt.Println("the room cant start with letter L")
+		os.Exit(0)
+	}
 	return nil
 }
-
 func NewLinks(line string, graph *Graph) error {
 	parts := strings.Split(line, "-")
 	if len(parts) != 2 {
@@ -128,4 +131,11 @@ func newAnt(line string, graph *Graph) error {
 func isNumeric(s string) bool {
 	_, err := strconv.Atoi(s)
 	return err == nil
+}
+
+func validateRoomname(name string) bool {
+    if len(name) > 0 && (name[0] == 'L' || name[0] == 'l') {
+        return false
+    }
+    return true
 }

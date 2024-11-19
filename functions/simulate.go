@@ -2,6 +2,7 @@ package functions
 
 import (
 	"fmt"
+	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -39,7 +40,7 @@ func FindAllMaxNonConflictingSets(allPaths [][]string, start, end string) [][][]
 		}
 
 		for i := index; i < len(allPaths); i++ {
-			if isValidPath(currentSet, allPaths[i]) {
+			if isValidPath(currentSet, allPaths[i], start, end) {
 				currentSet = append(currentSet, allPaths[i])
 				backtrack(i + 1)
 				currentSet = currentSet[:len(currentSet)-1]
@@ -52,9 +53,9 @@ func FindAllMaxNonConflictingSets(allPaths [][]string, start, end string) [][][]
 }
 
 // Helper function to check if a new path conflicts with any in the current set
-func isValidPath(currentSet [][]string, newPath []string) bool {
+func isValidPath(currentSet [][]string, newPath []string, start, end string) bool {
 	for _, path := range currentSet {
-		if hasConflict(path, newPath) {
+		if hasConflict(path, newPath, start, end) {
 			return false
 		}
 	}
@@ -62,7 +63,7 @@ func isValidPath(currentSet [][]string, newPath []string) bool {
 }
 
 // Helper function to check if two paths have a conflict
-func hasConflict(path1, path2 []string) bool {
+func hasConflict(path1, path2 []string, start, end string) bool {
 	visited := make(map[string]bool)
 
 	// Mark nodes in path1 (excluding start and end)
@@ -80,7 +81,6 @@ func hasConflict(path1, path2 []string) bool {
 }
 
 func Run(graph *Graph, paths [][]string) {
-
 	sort.Slice(paths, func(i, j int) bool {
 		return len(paths[i]) < len(paths[j])
 	})
@@ -104,7 +104,6 @@ func Run(graph *Graph, paths [][]string) {
 	if len(hla) > 0 {
 		Print(hla[0])
 	}
-
 }
 
 func RemoveAntPath(graph *Graph) {
@@ -114,6 +113,7 @@ func RemoveAntPath(graph *Graph) {
 		ant.Room = graph.Start
 	}
 }
+
 func FarmSimulation(graph *Graph, paths [][]string) []string {
 	sort.Slice(paths, func(i, j int) bool {
 		return len(paths[i]) < len(paths[j])
@@ -132,7 +132,7 @@ func FarmSimulation(graph *Graph, paths [][]string) []string {
 	isDone := false
 	var simulationsteps []string
 
-	//assign a path to each ant before moving
+	// assign a path to each ant before moving
 	pathAnts := make(map[string]int)
 	for _, f := range paths {
 		pathKey := strings.Join(f, " ")
@@ -207,8 +207,8 @@ func Print(s []string) {
 	for _, f := range s {
 		fmt.Println(f)
 	}
-
 }
+
 func Finished(ants []*Ant) bool {
 	for _, value := range ants {
 		if !value.Done {
@@ -217,9 +217,8 @@ func Finished(ants []*Ant) bool {
 	}
 	return true
 }
+
 func FindBestPath(ant *Ant, pathAnts map[string]int, paths [][]string) []string {
-	// pathKey := strings.Join(path, " ")
-	// fmt.Println(pathAnts["0 1 2 3"])
 	var length []int
 	counter := 0
 	for j, f := range pathAnts {
@@ -228,14 +227,11 @@ func FindBestPath(ant *Ant, pathAnts map[string]int, paths [][]string) []string 
 		}
 		i := strings.Split(j, " ")
 		length = append(length, len(i)+f)
-		// fmt.Println(counter)
 		counter++
 
 	}
 	sort.Ints(length)
-	// fmt.Println(length)
 	ansInt := length[0]
-	// fmt.Println(ansInt)
 	var ans []string
 	counter = 0
 	for j, f := range pathAnts {
@@ -249,14 +245,10 @@ func FindBestPath(ant *Ant, pathAnts map[string]int, paths [][]string) []string 
 		}
 		counter++
 	}
-	// fmt.Println(ans)
-	// answer := strings.Split(ans, " ")
-	// fmt.Println(answer)
 	return ans
 }
 
 func getNextRoom(current string, path []string, usedPaths map[string]bool, graph *Graph) string {
-
 	for i, room := range path {
 		if room == current && i+1 < len(path) {
 			nextRoom := path[i+1]
@@ -289,8 +281,12 @@ func FindAllPaths(graph *Graph) [][]string {
 	var allPaths [][]string
 	visited := make(map[string]bool)
 	dfs(graph, graph.Start, []string{}, visited, &allPaths)
-	// fmt.Println(allPaths)
+	state := pathsCheck(graph, &allPaths)
+	if !state {
+		os.Exit(0)
+	}
 	RemoveBadPath(graph, &allPaths)
+
 	return allPaths
 }
 
@@ -317,4 +313,49 @@ func dfs(graph *Graph, current string, path []string, visited map[string]bool, a
 
 	// Backtrack: Unmark the current node as visited
 	visited[current] = false
+}
+
+// pathsCheck function to verify that all paths end at the End room
+func pathsCheck(graph *Graph, allPaths *[][]string) bool {
+	// Check if allPaths is nil
+	if allPaths == nil {
+		fmt.Println("Error: allPaths is nil.")
+		return false
+	}
+
+	// If there are no paths, return false
+	if len(*allPaths) == 0 {
+		fmt.Println("Error: No paths provided.")
+		return false
+	}
+
+	// The End room is identified by its name in the graph
+	if graph == nil || graph.End == "" {
+		fmt.Println("Error: Graph or End room not initialized.")
+		return false
+	}
+
+	endRoom := graph.End
+
+	// Iterate over all paths
+	for _, path := range *allPaths {
+		// Check if the path is nil or empty to avoid out-of-bounds access
+		if len(path) == 0 {
+			fmt.Println("Error: Path is empty.")
+			return false
+		}
+
+		// Get the last room in the current path
+		lastRoom := path[len(path)-1]
+
+		// Check if the last room is the End room
+		if lastRoom != endRoom {
+			fmt.Printf("Error: Path does not end at the End room. Last room: %s, Expected: %s\n", lastRoom, endRoom)
+			return false // Return false as soon as we find an invalid path
+		}
+	}
+
+	// If all paths are valid, return true
+	fmt.Println("Success: All paths end at the End room.")
+	return true
 }
