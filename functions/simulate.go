@@ -65,9 +65,6 @@ func hasConflict(path1, path2 []string) bool {
 }
 
 func Run(graph *Graph, paths [][]string) {
-	// sort.Slice(paths, func(i, j int) bool {
-	// 	return len(paths[i]) < len(paths[j])
-	// })
 	start := graph.Start
 	end := graph.End
 	solutions := FindAllMaxNonConflictingSets(paths, start, end)
@@ -85,6 +82,7 @@ func Run(graph *Graph, paths [][]string) {
 	sort.Slice(hla, func(i, j int) bool {
 		return len(hla[i]) < len(hla[j])
 	})
+
 	if len(hla) > 0 {
 		Print(hla[0])
 	}
@@ -102,17 +100,7 @@ func FarmSimulation(graph *Graph, paths [][]string) []string {
 	sort.Slice(paths, func(i, j int) bool {
 		return len(paths[i]) < len(paths[j])
 	})
-	// paths = RemoveConflictedPaths(paths)
-	// fmt.Println("hla")
-	// start := graph.Start
-	// end := graph.End
-	// solutions := FindMaxNonConflictingSets(paths, start, end)
-	// for i, solution := range solutions {
-	// 	fmt.Printf("Solution %d: %v\n", i+1, solution)
-	// }
-	// fmt.Println("hla")
 
-	// fmt.Println(paths)
 	isDone := false
 	var simulationsteps []string
 
@@ -129,7 +117,6 @@ func FarmSimulation(graph *Graph, paths [][]string) []string {
 		ant.Path = FindBestPath(ant, pathAnts, paths)
 		pathKey := strings.Join(ant.Path, " ")
 		pathAnts[pathKey] += 1
-		// fmt.Println(ant.ID+1, ant.Path)
 
 	}
 	counter := 1
@@ -154,9 +141,7 @@ func FarmSimulation(graph *Graph, paths [][]string) []string {
 				usedPaths[ant.Room+"-"+nextRoom] = true
 				ant.Room = nextRoom
 			}
-			// if turn != "" {
-			// 	turn += " "
-			// }
+
 		}
 		if turn != "" {
 			turnn := strings.Split(turn, " ")
@@ -270,7 +255,7 @@ func FindAllPaths(graph *Graph) [][]string {
 		os.Exit(0)
 	}
 	RemoveBadPath(graph, &allPaths)
-	fmt.Println(allPaths)
+
 	return allPaths
 }
 
