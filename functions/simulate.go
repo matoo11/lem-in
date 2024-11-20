@@ -8,22 +8,6 @@ import (
 	"strings"
 )
 
-func RemoveBadPath(graph *Graph, pathh *[][]string) {
-	path := *pathh
-	end := graph.End
-	var newPath [][]string
-	for _, f := range path {
-		for _, j := range f {
-			if strings.Contains(j, end) {
-				newPath = append(newPath, f)
-				break
-			}
-		}
-	}
-
-	*pathh = newPath
-}
-
 func FindAllMaxNonConflictingSets(allPaths [][]string, start, end string) [][][]string {
 	var solutions [][][]string
 	var currentSet [][]string
@@ -40,7 +24,7 @@ func FindAllMaxNonConflictingSets(allPaths [][]string, start, end string) [][][]
 		}
 
 		for i := index; i < len(allPaths); i++ {
-			if isValidPath(currentSet, allPaths[i], start, end) {
+			if isValidPath(currentSet, allPaths[i]) {
 				currentSet = append(currentSet, allPaths[i])
 				backtrack(i + 1)
 				currentSet = currentSet[:len(currentSet)-1]
@@ -53,9 +37,9 @@ func FindAllMaxNonConflictingSets(allPaths [][]string, start, end string) [][][]
 }
 
 // Helper function to check if a new path conflicts with any in the current set
-func isValidPath(currentSet [][]string, newPath []string, start, end string) bool {
+func isValidPath(currentSet [][]string, newPath []string) bool {
 	for _, path := range currentSet {
-		if hasConflict(path, newPath, start, end) {
+		if hasConflict(path, newPath) {
 			return false
 		}
 	}
@@ -63,7 +47,7 @@ func isValidPath(currentSet [][]string, newPath []string, start, end string) boo
 }
 
 // Helper function to check if two paths have a conflict
-func hasConflict(path1, path2 []string, start, end string) bool {
+func hasConflict(path1, path2 []string) bool {
 	visited := make(map[string]bool)
 
 	// Mark nodes in path1 (excluding start and end)
@@ -288,6 +272,22 @@ func FindAllPaths(graph *Graph) [][]string {
 	RemoveBadPath(graph, &allPaths)
 
 	return allPaths
+}
+
+func RemoveBadPath(graph *Graph, pathh *[][]string) {
+	path := *pathh
+	end := graph.End
+	var newPath [][]string
+	for _, f := range path {
+		for _, j := range f {
+			if strings.Contains(j, end) {
+				newPath = append(newPath, f)
+				break
+			}
+		}
+	}
+
+	*pathh = newPath
 }
 
 func dfs(graph *Graph, current string, path []string, visited map[string]bool, allPaths *[][]string) {
