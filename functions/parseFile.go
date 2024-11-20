@@ -18,7 +18,12 @@ func ReadFile(path string) ([]string, error) {
 	var lines []string
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
+		if scanner.Text() == "" {
+			fmt.Println("invalid input format")
+			os.Exit(0)
+		}
 		lines = append(lines, scanner.Text())
+
 	}
 	return lines, scanner.Err()
 }
@@ -26,13 +31,17 @@ func ReadFile(path string) ([]string, error) {
 func ParseInput(lines []string, graph *Graph) error {
 	for i, line := range lines {
 		if line[0] == '#' {
+			if !containsNumber(line) {
+				fmt.Println("invalid start or end format")
+				os.Exit(0)
+			}
 			continue
 		}
 
 		if isNumeric(line) {
 			err := newAnt(line, graph)
 			if err != nil {
-				return fmt.Errorf("line %d: %v", i, err)
+				return fmt.Errorf("line %d: %v", i+1, err)
 			}
 			continue
 		}
@@ -40,7 +49,7 @@ func ParseInput(lines []string, graph *Graph) error {
 		if strings.Contains(line, "-") {
 			err := NewLinks(line, graph)
 			if err != nil {
-				return fmt.Errorf("line %d: %v", i, err)
+				return fmt.Errorf("line %d: %v", i+1, err)
 			}
 			continue
 		}
@@ -48,12 +57,12 @@ func ParseInput(lines []string, graph *Graph) error {
 		if strings.Contains(line, " ") {
 			err := NewRoom(line, lines, i, graph)
 			if err != nil {
-				return fmt.Errorf("line %d: %v", i, err)
+				return fmt.Errorf("line %d: %v", i+1, err)
 			}
 			continue
 		}
 
-		return fmt.Errorf("invalid line %d", i)
+		return fmt.Errorf("invalid line %d", i+1)
 	}
 	return nil
 }
@@ -92,7 +101,7 @@ func NewRoom(line string, lines []string, index int, graph *Graph) error {
 		}
 		graph.End = ID
 	}
-	state:=validateRoomname(line)
+	state := validateRoomname(line)
 	if !state {
 		fmt.Println("the room cant start with letter L")
 		os.Exit(0)
@@ -134,8 +143,17 @@ func isNumeric(s string) bool {
 }
 
 func validateRoomname(name string) bool {
-    if len(name) > 0 && (name[0] == 'L' || name[0] == 'l') {
-        return false
-    }
-    return true
+	if len(name) > 0 && (name[0] == 'L' || name[0] == 'l') {
+		return false
+	}
+	return true
+}
+
+func containsNumber(s string) bool {
+	for _, ch := range s {
+		if ch>rune('0')&&ch<rune('9') {
+			return false // Return false if any character is a digit
+		}
+	}
+	return true 
 }

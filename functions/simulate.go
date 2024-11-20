@@ -8,12 +8,12 @@ import (
 	"strings"
 )
 
-func FindAllMaxNonConflictingSets(allPaths [][]string, start, end string) [][][]string {
+func FindNonConflictedPathes(allPaths [][]string, start, end string) [][][]string {
 	var solutions [][][]string
 	var currentSet [][]string
 	maxSize := 0
 
-	// Helper function for backtracking
+	// function for backtracking
 	var backtrack func(index int)
 	backtrack = func(index int) {
 		if len(currentSet) > maxSize {
@@ -36,7 +36,7 @@ func FindAllMaxNonConflictingSets(allPaths [][]string, start, end string) [][][]
 	return solutions
 }
 
-// Helper function to check if a new path conflicts with any in the current set
+// check if a new path conflicts with any in the current set
 func isValidPath(currentSet [][]string, newPath []string) bool {
 	for _, path := range currentSet {
 		if hasConflict(path, newPath) {
@@ -46,16 +46,16 @@ func isValidPath(currentSet [][]string, newPath []string) bool {
 	return true
 }
 
-// Helper function to check if two paths have a conflict
+// check if two paths have a conflict
 func hasConflict(path1, path2 []string) bool {
 	visited := make(map[string]bool)
 
-	// Mark nodes in path1 (excluding start and end)
+	// Mark nodes in path1
 	for i := 1; i < len(path1)-1; i++ {
 		visited[path1[i]] = true
 	}
 
-	// Check nodes in path2 for conflicts (excluding start and end)
+	// Check nodes in path2 for conflicts
 	for i := 1; i < len(path2)-1; i++ {
 		if visited[path2[i]] {
 			return true
@@ -67,10 +67,8 @@ func hasConflict(path1, path2 []string) bool {
 func Run(graph *Graph, paths [][]string) {
 	start := graph.Start
 	end := graph.End
-	solutions := FindAllMaxNonConflictingSets(paths, start, end)
-	for i, solution := range solutions {
-		fmt.Printf("Solution %d: %v\n", i+1, solution)
-	}
+	solutions := FindNonConflictedPathes(paths, start, end)
+
 	var hla [][]string
 	for _, f := range solutions {
 		RemoveAntPath(graph)
@@ -339,8 +337,5 @@ func pathsCheck(graph *Graph, allPaths *[][]string) bool {
 			return false // Return false as soon as we find an invalid path
 		}
 	}
-
-	// If all paths are valid, return true
-	fmt.Println("Success: All paths end at the End room.")
 	return true
 }
