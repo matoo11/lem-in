@@ -65,9 +65,9 @@ func hasConflict(path1, path2 []string) bool {
 }
 
 func Run(graph *Graph, paths [][]string) {
-	sort.Slice(paths, func(i, j int) bool {
-		return len(paths[i]) < len(paths[j])
-	})
+	// sort.Slice(paths, func(i, j int) bool {
+	// 	return len(paths[i]) < len(paths[j])
+	// })
 	start := graph.Start
 	end := graph.End
 	solutions := FindAllMaxNonConflictingSets(paths, start, end)
@@ -270,7 +270,7 @@ func FindAllPaths(graph *Graph) [][]string {
 		os.Exit(0)
 	}
 	RemoveBadPath(graph, &allPaths)
-
+	fmt.Println(allPaths)
 	return allPaths
 }
 
