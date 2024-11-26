@@ -19,7 +19,7 @@ func FindNonConflictedPathes(allPaths [][]string, start, end string) [][][]strin
 		if len(currentSet) > maxSize {
 			maxSize = len(currentSet)
 			solutions = [][][]string{append([][]string{}, currentSet...)}
-		} else if len(currentSet) == maxSize {
+		} else if len(currentSet) <= maxSize {
 			solutions = append(solutions, append([][]string{}, currentSet...))
 		}
 
@@ -33,6 +33,9 @@ func FindNonConflictedPathes(allPaths [][]string, start, end string) [][][]strin
 	}
 
 	backtrack(0)
+	for _, f := range solutions {
+		fmt.Println(1,f)
+	}
 	return solutions
 }
 
