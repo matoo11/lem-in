@@ -33,9 +33,6 @@ func FindNonConflictedPathes(allPaths [][]string, start, end string) [][][]strin
 	}
 
 	backtrack(0)
-	for _, f := range solutions {
-		fmt.Println(1,f)
-	}
 	return solutions
 }
 
